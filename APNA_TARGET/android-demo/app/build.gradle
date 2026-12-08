@@ -1,0 +1,7 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'in.apnatarget.demo'
+    compileSdk 35
+    defaultConfig { applicationId 'in.apnatarget.demo'; minSdk 23; targetSdk 35; versionCode 1; versionName '0.1-demo' }
+}
