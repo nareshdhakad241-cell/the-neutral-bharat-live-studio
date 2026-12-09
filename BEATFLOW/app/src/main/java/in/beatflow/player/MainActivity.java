@@ -10,6 +10,7 @@ import android.database.Cursor;
 import android.graphics.Color;
 import android.graphics.Canvas;
 import android.graphics.Paint;
+import android.graphics.Path;
 import android.graphics.RectF;
 import android.graphics.LinearGradient;
 import android.graphics.Shader;
@@ -140,7 +141,7 @@ public class MainActivity extends Activity {
   void saveFavorites(){HashSet<String>s=new HashSet<>();for(Long id:favorites)s.add(String.valueOf(id));prefs.edit().putStringSet("favorites",s).apply();}
   void loadSongs(){songs.clear();HashSet<String> seenPaths=new HashSet<>();String[] p={MediaStore.Audio.Media._ID,MediaStore.Audio.Media.TITLE,MediaStore.Audio.Media.ARTIST,MediaStore.Audio.Media.ALBUM,MediaStore.Audio.Media.DATA,MediaStore.Audio.Media.ALBUM_ID};try(Cursor c=getContentResolver().query(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,p,MediaStore.Audio.Media.IS_MUSIC+" != 0",null,MediaStore.Audio.Media.TITLE+" COLLATE NOCASE ASC")){if(c!=null)while(c.moveToNext()){long id=c.getLong(0);String path=null;try{path=c.getString(4);}catch(Exception ignored){}String key=(path==null||path.trim().isEmpty())?"ID:"+id:"PATH:"+path.trim().toLowerCase(Locale.ROOT);if(seenPaths.add(key))songs.add(new Song(id,c.getString(1),c.getString(2),c.getString(3),c.getLong(5)));}}catch(Exception e){}if(tab==0)render();else render();}
   void playSong(Song s){int idx=songs.indexOf(s);playAt(idx);}
-  void playAt(int i){if(i<0||i>=songs.size())return;try{releaseFx();if(player!=null){player.release();player=null;}Song s=songs.get(i);Uri uri=ContentUris.withAppendedId(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,s.id);player=new MediaPlayer();player.setDataSource(this,uri);player.setOnPreparedListener(mp->{current=i;mp.start();playing=true;attachFx();applySpeed();updateMini();render();});player.setOnCompletionListener(mp->{if(repeat)playAt(current);else nextTrack();});player.prepareAsync();current=i;nowTitle.setText(s.title);nowArtist.setText(safeArtist(s.artist));playButton.setText("…");}catch(Exception e){Toast.makeText(this,tr("Unable to play this song"),Toast.LENGTH_SHORT).show();}}
+  void playAt(int i){if(i<0||i>=songs.size())return;try{releaseFx();if(player!=null){player.release();player=null;}Song s=songs.get(i);Uri uri=ContentUris.withAppendedId(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,s.id);player=new MediaPlayer();player.setDataSource(this,uri);player.setOnPreparedListener(mp->{current=i;mp.start();playing=true;attachFx();applySpeed();updateMini();render();});player.setOnCompletionListener(mp->{if(repeat)playAt(current);else nextTrack();});player.prepareAsync();current=i;nowTitle.setText(s.title);nowArtist.setText(safeArtist(s.artist));playButton.setKind("play");}catch(Exception e){Toast.makeText(this,tr("Unable to play this song"),Toast.LENGTH_SHORT).show();}}
   void switchTrackSmooth(int target){if(target>=0&&target<songs.size())playAt(target);}
   void nextTrack(){if(songs.isEmpty())return;int n=shuffle?random.nextInt(songs.size()):(current+1)%songs.size();switchTrackSmooth(n);}
   void toggle(){if(player==null){if(!songs.isEmpty())playAt(0);else Toast.makeText(this,tr("Add music to your phone first"),Toast.LENGTH_SHORT).show();return;}if(playing){player.pause();playing=false;}else{player.start();playing=true;}updateMini();if(tab==0)render();}
