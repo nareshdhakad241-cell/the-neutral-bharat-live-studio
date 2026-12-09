@@ -20,12 +20,13 @@ public class MusicNotificationService extends Service {
   MediaSession session;
   String title="BEATFLOW", artist="Music player";
   boolean playing=false;
+  String ui(String english,String hindi){return "hi".equals(getSharedPreferences("beatflow",0).getString("language","en"))?hindi:english;}
 
   @Override public void onCreate(){
     super.onCreate();
     if(Build.VERSION.SDK_INT>=26){
-      NotificationChannel ch=new NotificationChannel(CHANNEL,"Music playback",NotificationManager.IMPORTANCE_LOW);
-      ch.setDescription("Playback controls for BEATFLOW");
+      NotificationChannel ch=new NotificationChannel(CHANNEL,ui("Music playback","म्यूज़िक प्लेबैक"),NotificationManager.IMPORTANCE_LOW);
+      ch.setDescription(ui("Playback controls for BEATFLOW","BEATFLOW के प्लेबैक कंट्रोल"));
       ch.setShowBadge(false);
       ((NotificationManager)getSystemService(NOTIFICATION_SERVICE)).createNotificationChannel(ch);
     }
@@ -79,9 +80,9 @@ public class MusicNotificationService extends Service {
       .setSubText("BEATFLOW").setShowWhen(false).setOngoing(playing)
       .setVisibility(Notification.VISIBILITY_PUBLIC)
       .setContentIntent(PendingIntent.getActivity(this,0,new Intent(this,MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP|Intent.FLAG_ACTIVITY_CLEAR_TOP),PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE))
-      .addAction(action(android.R.drawable.ic_media_previous,"Previous",ACTION_PREV,1))
-      .addAction(action(playing?android.R.drawable.ic_media_pause:android.R.drawable.ic_media_play,playing?"Pause":"Play",playing?ACTION_PAUSE:ACTION_PLAY,2))
-      .addAction(action(android.R.drawable.ic_media_next,"Next",ACTION_NEXT,3));
+      .addAction(action(android.R.drawable.ic_media_previous,ui("Previous","पिछला"),ACTION_PREV,1))
+      .addAction(action(playing?android.R.drawable.ic_media_pause:android.R.drawable.ic_media_play,playing?ui("Pause","रोकें"):ui("Play","चलाएँ"),playing?ACTION_PAUSE:ACTION_PLAY,2))
+      .addAction(action(android.R.drawable.ic_media_next,ui("Next","अगला"),ACTION_NEXT,3));
     if(Build.VERSION.SDK_INT>=21)b.setStyle(new Notification.MediaStyle().setMediaSession(session.getSessionToken()).setShowActionsInCompactView(0,1,2));
     startForeground(NOTIFICATION_ID,b.build());
   }
