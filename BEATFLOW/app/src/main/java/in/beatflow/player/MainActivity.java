@@ -74,7 +74,7 @@ public class MainActivity extends Activity {
     void setColor(int c){color=c;invalidate();}
     void line(Canvas c,float x1,float y1,float x2,float y2){c.drawLine(x1,y1,x2,y2,p);}
     void arrow(Canvas c,float x,float y,int dir){Path a=new Path();a.moveTo(x-dir*12,y-10);a.lineTo(x,y);a.lineTo(x-dir*12,y+10);c.drawPath(a,p);}
-    protected void onDraw(Canvas canvas){super.onDraw(canvas);float sx=getWidth()/100f,sy=getHeight()/100f;canvas.save();canvas.scale(sx,sy);canvas.translate(50,50);canvas.scale(.55f,.55f);canvas.translate(-50,-50);p.setColor(color);p.setStrokeWidth(7);p.setStrokeCap(Paint.Cap.ROUND);p.setStrokeJoin(Paint.Join.ROUND);p.setStyle(Paint.Style.STROKE);
+    protected void onDraw(Canvas canvas){super.onDraw(canvas);float sx=getWidth()/100f,sy=getHeight()/100f;canvas.save();canvas.scale(sx,sy);canvas.translate(50,50);canvas.scale(.38f,.38f);canvas.translate(-50,-50);p.setColor(color);p.setStrokeWidth(7);p.setStrokeCap(Paint.Cap.ROUND);p.setStrokeJoin(Paint.Join.ROUND);p.setStyle(Paint.Style.STROKE);
       if("play".equals(kind)){p.setStyle(Paint.Style.FILL);Path a=new Path();a.moveTo(37,23);a.lineTo(73,50);a.lineTo(37,77);a.close();canvas.drawPath(a,p);}
       else if("pause".equals(kind)){p.setStyle(Paint.Style.FILL);canvas.drawRoundRect(29,24,43,76,5,5,p);canvas.drawRoundRect(57,24,71,76,5,5,p);}
       else if("previous".equals(kind)||"next".equals(kind)){boolean prev="previous".equals(kind);float x=prev?28:72;line(canvas,x,24,x,76);Path a=new Path();if(prev){a.moveTo(67,25);a.lineTo(35,50);a.lineTo(67,75);}else{a.moveTo(33,25);a.lineTo(65,50);a.lineTo(33,75);}a.close();p.setStyle(Paint.Style.FILL);canvas.drawPath(a,p);}
