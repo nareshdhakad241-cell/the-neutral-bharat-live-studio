@@ -21,6 +21,8 @@ import android.text.SpannableString;
 import android.text.style.ForegroundColorSpan;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.Drawable;
+import android.graphics.drawable.InsetDrawable;
 import android.media.*;
 import android.media.audiofx.*;
 import android.net.Uri;
@@ -85,7 +87,7 @@ public class MainActivity extends androidx.fragment.app.FragmentActivity {
       else if("repeat".equals(kind)){canvas.drawArc(23,25,77,77,205,220,false,p);canvas.drawArc(23,25,77,77,25,220,false,p);p.setStyle(Paint.Style.FILL);Path a=new Path();a.moveTo(18,26);a.lineTo(36,25);a.lineTo(26,42);a.close();canvas.drawPath(a,p);Path b=new Path();b.moveTo(82,74);b.lineTo(64,75);b.lineTo(74,58);b.close();canvas.drawPath(b,p);}
       canvas.restore();}
   }
-  GradientDrawable circleButton(int a,int b,int stroke){GradientDrawable d=new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{a,b});d.setShape(GradientDrawable.RECTANGLE);d.setCornerRadius(dp(14));d.setStroke(dp(2),stroke);return d;}
+  Drawable circleButton(int a,int b,int stroke){GradientDrawable d=new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{a,b});d.setShape(GradientDrawable.OVAL);d.setStroke(dp(2),stroke);return new InsetDrawable(d,dp(4));}
   class MiniWave extends View{Paint p=new Paint(3);float phase=0f;ValueAnimator animator;MiniWave(){super(MainActivity.this);animator=ValueAnimator.ofFloat(0f,1f);animator.setDuration(850);animator.setRepeatCount(ValueAnimator.INFINITE);animator.addUpdateListener(a->{phase=(float)a.getAnimatedValue();invalidate();});}void setActive(boolean active){if(active){if(!animator.isStarted())animator.start();}else{animator.cancel();phase=0f;invalidate();}}protected void onDraw(Canvas canvas){super.onDraw(canvas);float w=getWidth(),h=getHeight();p.setShader(new LinearGradient(0,0,w,h,new int[]{0xffff35c7,0xff19c8ff,0xfff04fc8},null,Shader.TileMode.CLAMP));float[] a={.28f,.55f,.82f,.48f,.95f,.62f,.36f};float bw=dp(3),gap=dp(2),total=a.length*bw+(a.length-1)*gap,x=(w-total)/2;for(int i=0;i<a.length;i++){float wave=playing?(float)(.45+.55*Math.abs(Math.sin(phase*6.283f+i*.85f))):.35f;float bh=h*a[i]*wave*.85f;canvas.drawRoundRect(new RectF(x,(h-bh)/2,x+bw,(h+bh)/2),dp(3),dp(3),p);x+=bw+gap;}p.setShader(null);}protected void onDetachedFromWindow(){animator.cancel();super.onDetachedFromWindow();}}
   void pad(View v,int a,int b,int c,int d){v.setPadding(dp(a),dp(b),dp(c),dp(d));}
   void gap(LinearLayout l,int h){View v=new View(this);l.addView(v,lp(1,h));}
