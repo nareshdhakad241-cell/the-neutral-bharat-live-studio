@@ -92,7 +92,7 @@ public class MusicNotificationService extends Service {
     return new Notification.Action.Builder(icon,label,p).build();
   }
 
-  @Override public void onTaskRemoved(Intent rootIntent){super.onTaskRemoved(rootIntent);}
+  @Override public void onTaskRemoved(Intent rootIntent){super.onTaskRemoved(rootIntent);MainActivity host=MainActivity.instance;if(host!=null)host.stopPlaybackForTaskRemoval();stopForeground(true);stopSelf();}
   @Override public void onDestroy(){if(session!=null){session.setActive(false);session.release();}super.onDestroy();}
   @Override public IBinder onBind(Intent intent){return null;}
 }
