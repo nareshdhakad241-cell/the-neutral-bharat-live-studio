@@ -25,7 +25,7 @@ import android.view.inputmethod.InputMethodManager;
 import android.widget.*;
 import java.util.*;
 
-public class MainActivity extends Activity {
+public class MainActivity extends Activity {\n  public static MainActivity instance;
   final int BG=0xff080b16, CARD=0xff141a2b, CARD2=0xff202941, WHITE=0xfff5f6ff, MUTED=0xff929db8, PURPLE=0xffa58aff, CYAN=0xff55e1d5;
   LinearLayout root, content, songList, mini; TextView nowTitle, nowArtist, playButton, trackCount, tabHome, tabLibrary, tabFav, tabSound;
   EditText search; ArrayList<Song> songs=new ArrayList<>(); HashSet<Long> favorites=new HashSet<>();
@@ -45,7 +45,7 @@ public class MainActivity extends Activity {
   class MiniWave extends View{Paint p=new Paint(3);MiniWave(){super(MainActivity.this);}protected void onDraw(Canvas canvas){super.onDraw(canvas);float w=getWidth(),h=getHeight();p.setShader(new LinearGradient(0,0,w,h,new int[]{0xffff59b8,0xff9b7bff,0xff4ce4df},null,Shader.TileMode.CLAMP));float[] a={.28f,.55f,.82f,.48f,.95f,.62f,.36f};float bw=dp(3),gap=dp(2),total=a.length*bw+(a.length-1)*gap,x=(w-total)/2;for(float v:a){float bh=h*v*.58f;canvas.drawRoundRect(new RectF(x,(h-bh)/2,x+bw,(h+bh)/2),dp(3),dp(3),p);x+=bw+gap;}p.setShader(null);}}
   void pad(View v,int a,int b,int c,int d){v.setPadding(dp(a),dp(b),dp(c),dp(d));}
   void gap(LinearLayout l,int h){View v=new View(this);l.addView(v,lp(1,h));}
-  public void onCreate(Bundle b){super.onCreate(b);prefs=getSharedPreferences("beatflow",0);language=prefs.getString("language","en");djMode=prefs.getBoolean("dj_mode",false);djFadeMs=prefs.getInt("dj_fade_ms",1800);bassStrength=prefs.getInt("bass_strength",650);for(String s:prefs.getStringSet("favorites",new HashSet<String>()))try{favorites.add(Long.parseLong(s));}catch(Exception e){} getWindow().setStatusBarColor(BG);getWindow().setNavigationBarColor(BG);if(Build.VERSION.SDK_INT>=21)getWindow().setNavigationBarDividerColor(CARD);render();if(hasPermission())loadSongs();else requestAudioPermission();}
+  public void onCreate(Bundle b){super.onCreate(b);instance=this;prefs=getSharedPreferences("beatflow",0);language=prefs.getString("language","en");djMode=prefs.getBoolean("dj_mode",false);djFadeMs=prefs.getInt("dj_fade_ms",1800);bassStrength=prefs.getInt("bass_strength",650);for(String s:prefs.getStringSet("favorites",new HashSet<String>()))try{favorites.add(Long.parseLong(s));}catch(Exception e){} getWindow().setStatusBarColor(BG);getWindow().setNavigationBarColor(BG);if(Build.VERSION.SDK_INT>=21)getWindow().setNavigationBarDividerColor(CARD);render();if(hasPermission())loadSongs();else requestAudioPermission();if(Build.VERSION.SDK_INT>=33&&checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED)requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS},8);}
   boolean hasPermission(){if(Build.VERSION.SDK_INT>=33)return checkSelfPermission(Manifest.permission.READ_MEDIA_AUDIO)==PackageManager.PERMISSION_GRANTED;return Build.VERSION.SDK_INT<23||checkSelfPermission(Manifest.permission.READ_EXTERNAL_STORAGE)==PackageManager.PERMISSION_GRANTED;}
   void requestAudioPermission(){if(Build.VERSION.SDK_INT>=33)requestPermissions(new String[]{Manifest.permission.READ_MEDIA_AUDIO},7);else if(Build.VERSION.SDK_INT>=23)requestPermissions(new String[]{Manifest.permission.READ_EXTERNAL_STORAGE},7);}
   public void onRequestPermissionsResult(int r,String[] p,int[] g){super.onRequestPermissionsResult(r,p,g);if(r==7&&g.length>0&&g[0]==0)loadSongs();else Toast.makeText(this,tr("Audio permission is required to access your music library"),Toast.LENGTH_LONG).show();}
@@ -88,7 +88,17 @@ public class MainActivity extends Activity {
   void switchTrackSmooth(int target){if(target<0||target>=songs.size())return;if(djMode&&player!=null&&playing){crossfadeTo(target);return;}playAt(target);}
   void nextTrack(){if(songs.isEmpty())return;int n=shuffle?random.nextInt(songs.size()):(current+1)%songs.size();switchTrackSmooth(n);}
   void toggle(){if(player==null){if(!songs.isEmpty())playAt(0);else Toast.makeText(this,tr("Add music to your phone first"),Toast.LENGTH_SHORT).show();return;}if(playing){player.pause();playing=false;}else{player.start();playing=true;}updateMini();if(tab==0)render();}
-  void updateMini(){if(current>=0){nowTitle.setText(songs.get(current).title);nowArtist.setText(safeArtist(songs.get(current).artist));}playButton.setText(playing?"Ⅱ":"▶");}
+  void updateMini(){if(current>=0){nowTitle.setText(songs.get(current).title);nowArtist.setText(safeArtist(songs.get(current).artist));}playButton.setText(playing?"Ⅱ":"▶");syncPlaybackNotification();}
+  void syncPlaybackNotification(){
+    if(player==null||current<0)return;
+    Intent i=new Intent(this,MusicNotificationService.class).setAction(MusicNotificationService.ACTION_UPDATE)
+      .putExtra("title",songs.get(current).title).putExtra("artist",safeArtist(songs.get(current).artist)).putExtra("playing",playing);
+    try{if(Build.VERSION.SDK_INT>=26)startForegroundService(i);else startService(i);}catch(Exception e){}
+  }
+  public void notificationPlay(){if(player==null){if(!songs.isEmpty())playAt(Math.max(0,current));return;}try{if(!player.isPlaying())player.start();playing=true;updateMini();}catch(Exception e){}}
+  public void notificationPause(){try{if(player!=null&&player.isPlaying())player.pause();playing=false;updateMini();}catch(Exception e){}}
+  public void notificationNext(){nextTrack();}
+  public void notificationPrevious(){switchTrackSmooth(Math.max(0,current-1));}
   void attachFx(){try{int id=player.getAudioSessionId();equalizer=new Equalizer(0,id);equalizer.setEnabled(true);bass=new BassBoost(0,id);bass.setEnabled(true);bass.setStrength((short)bassStrength);}catch(Exception e){}}
   void releaseFx(){try{if(equalizer!=null){equalizer.release();equalizer=null;}if(bass!=null){bass.release();bass=null;}}catch(Exception e){}}
   void applySpeed(){if(Build.VERSION.SDK_INT>=23){try{PlaybackParams p=new PlaybackParams();p.setSpeed(Math.max(.5f,Math.min(4f,speed)));if(player!=null)player.setPlaybackParams(p);if(incomingPlayer!=null)incomingPlayer.setPlaybackParams(p);}catch(Exception e){Toast.makeText(this,"This device may not support the selected speed.",Toast.LENGTH_SHORT).show();}}}
@@ -112,5 +122,5 @@ public class MainActivity extends Activity {
     d.setContentView(box);Window w=d.getWindow();if(w!=null){w.setBackgroundDrawableResource(android.R.color.transparent);w.setLayout(-1,-2);}d.show();if(d.getWindow()!=null)d.getWindow().setLayout(-1,-2);
   }
   void showPlayer(){if(current<0){tab=1;render();return;}final Dialog d=new Dialog(this);LinearLayout box=col();box.setBackground(shape(BG,26));pad(box,22,24,22,24);TextView close=text("⌄",28,MUTED,true);close.setGravity(Gravity.CENTER);box.addView(close,lp(-1,35));close.setOnClickListener(v->d.dismiss());TextView art=text("♫",82,WHITE,true);art.setGravity(Gravity.CENTER);art.setBackground(grad(0xff795bdb,0xff20aaa8,26));LinearLayout.LayoutParams ap=lp(-1,250);ap.setMargins(0,dp(12),0,dp(22));box.addView(art,ap);TextView title=text(songs.get(current).title,21,WHITE,true);title.setGravity(Gravity.CENTER);box.addView(title);TextView artist=text(safeArtist(songs.get(current).artist),13,MUTED,false);artist.setGravity(Gravity.CENTER);box.addView(artist);gap(box,22);LinearLayout ctr=row();ctr.setGravity(Gravity.CENTER);box.addView(ctr);TextView pr=text("◀",24,WHITE,true);ctr.addView(pr,lp(64,60));pr.setGravity(Gravity.CENTER);pr.setOnClickListener(v->{switchTrackSmooth(Math.max(0,current-1));d.dismiss();});TextView pp=text(playing?"Ⅱ":"▶",28,BG,true);pp.setGravity(Gravity.CENTER);pp.setBackground(grad(0xffbba5ff,0xff5be5d9,32));ctr.addView(pp,lp(68,68));pp.setOnClickListener(v->{toggle();pp.setText(playing?"Ⅱ":"▶");});TextView nx=text("▶|",24,WHITE,true);ctr.addView(nx,lp(64,60));nx.setGravity(Gravity.CENTER);nx.setOnClickListener(v->{nextTrack();d.dismiss();});d.setContentView(box);Window w=d.getWindow();if(w!=null){w.setBackgroundDrawableResource(android.R.color.transparent);w.setLayout(-1,-1);}d.show();if(d.getWindow()!=null)d.getWindow().setLayout(-1,-1);}
-  @Override protected void onDestroy(){djHandler.removeCallbacksAndMessages(null);if(incomingPlayer!=null){incomingPlayer.release();incomingPlayer=null;}if(player!=null){player.release();player=null;}releaseFx();super.onDestroy();}
+  @Override protected void onDestroy(){super.onDestroy();}
 }
