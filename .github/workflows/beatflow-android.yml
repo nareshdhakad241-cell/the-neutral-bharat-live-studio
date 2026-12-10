@@ -1,4 +1,4 @@
-name: Build BEATFLOW Music Player
+name: Build MUSIC HAVEN Release APK
 on:
   workflow_dispatch:
   push:
@@ -15,10 +15,10 @@ jobs:
           distribution: temurin
           java-version: '17'
       - uses: gradle/actions/setup-gradle@v4
-      - name: Build BEATFLOW APK
-        run: gradle -p BEATFLOW assembleDebug --stacktrace
+      - name: Build unsigned release APK
+        run: gradle -p BEATFLOW assembleRelease --stacktrace
       - uses: actions/upload-artifact@v4
         with:
-          name: BEATFLOW-Music-Player-APK
-          path: BEATFLOW/app/build/outputs/apk/debug/app-debug.apk
+          name: MUSIC-HAVEN-Unsigned-Release-APK
+          path: BEATFLOW/app/build/outputs/apk/release/app-release-unsigned.apk
           if-no-files-found: error
