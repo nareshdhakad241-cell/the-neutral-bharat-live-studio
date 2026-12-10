@@ -18,7 +18,7 @@ public class MusicNotificationService extends Service {
   static final String CHANNEL="beatflow_playback";
   static final int NOTIFICATION_ID=41;
   MediaSession session;
-  String title="BEATFLOW", artist="Music player";
+  String title="MUSIC HAVEN", artist="Music player";
   boolean playing=false;
   String ui(String english,String hindi){return "hi".equals(getSharedPreferences("beatflow",0).getString("language","en"))?hindi:english;}
 
@@ -26,11 +26,11 @@ public class MusicNotificationService extends Service {
     super.onCreate();
     if(Build.VERSION.SDK_INT>=26){
       NotificationChannel ch=new NotificationChannel(CHANNEL,ui("Music playback","म्यूज़िक प्लेबैक"),NotificationManager.IMPORTANCE_LOW);
-      ch.setDescription(ui("Playback controls for BEATFLOW","BEATFLOW के प्लेबैक कंट्रोल"));
+      ch.setDescription(ui("Playback controls for MUSIC HAVEN","MUSIC HAVEN के प्लेबैक कंट्रोल"));
       ch.setShowBadge(false);
       ((NotificationManager)getSystemService(NOTIFICATION_SERVICE)).createNotificationChannel(ch);
     }
-    session=new MediaSession(this,"BEATFLOW");
+    session=new MediaSession(this,"MUSIC HAVEN");
     session.setFlags(MediaSession.FLAG_HANDLES_MEDIA_BUTTONS|MediaSession.FLAG_HANDLES_TRANSPORT_CONTROLS);
     session.setCallback(new MediaSession.Callback(){
       @Override public void onPlay(){control(ACTION_PLAY);}
@@ -70,14 +70,14 @@ public class MusicNotificationService extends Service {
     session.setMetadata(new android.media.MediaMetadata.Builder()
       .putString(android.media.MediaMetadata.METADATA_KEY_TITLE,title)
       .putString(android.media.MediaMetadata.METADATA_KEY_ARTIST,artist)
-      .putString(android.media.MediaMetadata.METADATA_KEY_ALBUM,"BEATFLOW").build());
+      .putString(android.media.MediaMetadata.METADATA_KEY_ALBUM,"MUSIC HAVEN").build());
     session.setPlaybackState(new PlaybackState.Builder().setActions(actions)
       .setState(playing?PlaybackState.STATE_PLAYING:PlaybackState.STATE_PAUSED,0,playing?1f:0f,SystemClock.elapsedRealtime()).build());
 
     Notification.Builder b=Build.VERSION.SDK_INT>=26?new Notification.Builder(this,CHANNEL):new Notification.Builder(this);
     b.setSmallIcon(android.R.drawable.ic_media_play)
       .setContentTitle(title).setContentText(artist)
-      .setSubText("BEATFLOW").setShowWhen(false).setOngoing(playing)
+      .setSubText("MUSIC HAVEN").setShowWhen(false).setOngoing(playing)
       .setVisibility(Notification.VISIBILITY_PUBLIC)
       .setContentIntent(PendingIntent.getActivity(this,0,new Intent(this,MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP|Intent.FLAG_ACTIVITY_CLEAR_TOP),PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE))
       .addAction(action(android.R.drawable.ic_media_previous,ui("Previous","पिछला"),ACTION_PREV,1))
